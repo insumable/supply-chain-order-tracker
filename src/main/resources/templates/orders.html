@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Supply Chain Order Tracking</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <meta http-equiv="refresh" content="10"/>
+    <style>
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 8px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f2f2f2; }
+        tr:hover { background-color: #f5f5f5; }
+        .status { font-weight: bold; }
+        .placed { color: blue; }
+        .packed { color: orange; }
+        .shipped { color: purple; }
+        .delivered { color: green; }
+        .cancelled { color: red; }
+        .pagination { margin-top: 20px; }
+        .pagination a { margin: 0 5px; text-decoration: none; padding: 5px 10px; background-color: #eee; border-radius: 3px; }
+        .pagination a.active { background-color: #ccc; }
+    </style>
+</head>
+<body>
+    <h1>Order Tracking Dashboard</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Customer Name</th>
+                <th>Customer Email</th>
+                <th>Status</th>
+                <th>Created At</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="order : ${orders}">
+                <td th:text="${order.id}"></td>
+                <td th:text="${order.customerName}"></td>
+                <td th:text="${order.customerEmail}"></td>
+                <td>
+                    <span th:class="${order.currentStatus.toString().toLowerCase()}"
+                          th:text="${order.currentStatus}"></span>
+                </td>
+                <td th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                <td>
+                    <a th:href="@{/orders/{id}(id=${order.id})}">View Details</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="pagination">
+        <span>Page:</span>
+        <th:block th:each="i : ${#numbers.sequence(0, totalPages-1)}">
+            <a th:href="@{}(page=${i}, size=${size})"
+               th:classappend="${i == currentPage} ? 'active' : ''"
+               th:text="${i + 1}"></a>
+        </th:block>
+    </div>
+
+    <p><em>Page refreshes every 10 seconds to show latest order statuses.</em></p>
+</body>
+</html>

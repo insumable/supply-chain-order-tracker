@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Order Details</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .order-info { margin-bottom: 20px; }
+        .order-info p { margin: 5px 0; }
+        .items { margin-bottom: 20px; }
+        .items table { width: 100%; border-collapse: collapse; }
+        .items th, .items td { padding: 8px; text-align: left; border-bottom: 1px solid #ddd; }
+        .items th { background-color: #f2f2f2; }
+        .history { margin-top: 20px; }
+        .history table { width: 100%; border-collapse: collapse; }
+        .history th, .history td { padding: 8px; text-align: left; border-bottom: 1px solid #ddd; }
+        .history th { background-color: #f2f2f2; }
+        .status { font-weight: bold; }
+        .placed { color: blue; }
+        .packed { color: orange; }
+        .shipped { color: purple; }
+        .delivered { color: green; }
+        .cancelled { color: red; }
+        .back-link { margin-top: 20px; display: inline-block; }
+    </style>
+</head>
+<body>
+    <h1>Order Details</h1>
+    <div class="order-info">
+        <p><strong>Order ID:</strong> <span th:text="${order.id}"></span></p>
+        <p><strong>Customer Name:</strong> <span th:text="${order.customerName}"></span></p>
+        <p><strong>Customer Email:</strong> <span th:text="${order.customerEmail}"></span></p>
+        <p><strong>Current Status:</strong>
+            <span th:class="${order.currentStatus.toString().toLowerCase()}"
+                  th:text="${order.currentStatus}"></span>
+        </p>
+        <p><strong>Created At:</strong> <span th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm:ss')}"></span></p>
+        <p><strong>Updated At:</strong> <span th:text="${#temporals.format(order.updatedAt, 'yyyy-MM-dd HH:mm:ss')}"></span></p>
+    </div>
+
+    <div class="items">
+        <h2>Order Items</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Product Name</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="item : ${order.items}">
+                    <td th:text="${item.productName}"></td>
+                    <td th:text="${item.quantity}"></td>
+                    <td th:text="${#numbers.formatDecimal(item.price, 2, 'COMMA', 2, 'POINT')}"></td>
+                    <td th:text="${#numbers.formatDecimal(item.price * item.quantity, 2, 'COMMA', 2, 'POINT')}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="history">
+        <h2>Status History</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Changed At</th>
+                    <th>From Status</th>
+                    <th>To Status</th>
+                    <th>Reason</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="event : ${history}">
+                    <td th:text="${#temporals.format(event.changedAt, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                    <td>
+                        <span th:if="${event.fromStatus == null}" th:text="[Initial]">
+                            <span th:unless="${event.fromStatus == null}"
+                                  th:class="${event.fromStatus.toString().toLowerCase()}"
+                                  th:text="${event.fromStatus}"></span>
+                        </span>
+                    </td>
+                    <td>
+                        <span th:class="${event.toStatus.toString().toLowerCase()}"
+                              th:text="${event.toStatus}"></span>
+                    </td>
+                    <td th:text="${event.reason}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="back-link">
+        <a href="/">Back to Orders List</a>
+    </div>
+</body>
+</html>
